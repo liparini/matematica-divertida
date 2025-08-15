@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Matemática Divertida — 3 a 6 anos</title>
+  <style>
+    :root{
+      --bg:#fffaf3;
+      --card:#ffffff;
+      --ink:#1f2937;
+      --ink-soft:#4b5563;
+      --brand:#16a34a;
+      --brand-2:#f97316;
+      --brand-3:#2563eb;
+      --ok:#10b981;
+      --no:#ef4444;
+      --shadow:0 8px 24px rgba(0,0,0,.08);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(1200px 600px at 10% -10%, #fff0d6 0, transparent 60%),
+                  radial-gradient(1200px 600px at 110% 10%, #e8f0ff 0, transparent 60%), var(--bg);
+      color:var(--ink);
+    }
+    header{
+      padding:18px 16px 6px; text-align:center;
+    }
+    h1{margin:0; font-size:clamp(28px, 4vw, 40px); letter-spacing:.5px}
+    .sub{color:var(--ink-soft); font-size:clamp(14px, 2.5vw, 18px); margin-top:6px}
+
+    .wrap{max-width:1100px; margin:12px auto 48px; padding:0 12px}
+
+    .toolbar{
+      display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin:16px 0 12px;
+    }
+    .btn{
+      border:0; background:var(--card); padding:12px 16px; border-radius:999px;
+      box-shadow:var(--shadow); cursor:pointer; font-weight:700; color:var(--ink);
+      transition:transform .08s ease, background .2s ease; font-size:16px;
+    }
+    .btn:active{transform:scale(.98)}
+    .btn.primary{background:linear-gradient(90deg,var(--brand),var(--brand-3)); color:#fff}
+    .btn.alt{background:linear-gradient(90deg,var(--brand-2),#f59e0b); color:#fff}
+
+    .tabs{display:grid; grid-template-columns: repeat(4,1fr); gap:10px; margin:18px 0}
+    .tab{
+      background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow);
+      padding:14px; display:flex; align-items:center; gap:12px; cursor:pointer;
+      transition:transform .08s ease, outline .2s ease;
+      outline:2px solid transparent; user-select:none;
+    }
+    .tab:active{transform:scale(.99)}
+    .tab.active{outline:3px solid #93c5fd}
+    .tab .emoji{font-size:28px}
+    .tab h3{margin:0; font-size:18px}
+    .tab small{color:var(--ink-soft)}
+
+    .card{
+      background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow);
+      padding:18px; min-height:220px;
+    }
+
+    /* Área de jogo */
+    .board{display:grid; gap:14px}
+
+    /* Jogo 1: Contar os bichinhos */
+    .grid-critters{display:grid; grid-template-columns: repeat(auto-fit,minmax(72px,1fr)); gap:12px}
+    .critter{
+      background:#f1f5f9; border-radius:16px; padding:14px; text-align:center; font-size:40px; cursor:pointer; transition:transform .08s ease;
+    }
+    .critter:active{transform:scale(.95)}
+    .counter{display:flex; gap:10px; align-items:center; justify-content:center; font-size:20px}
+    .big-number{font-size:48px; font-weight:900}
+
+    /* Jogo 2: Formas e cores */
+    .prompt{font-size:20px; text-align:center; margin:6px 0 10px}
+    .shapes{display:grid; grid-template-columns: repeat(auto-fit, minmax(90px,1fr)); gap:12px}
+    .shape{display:flex; align-items:center; justify-content:center; height:90px; border-radius:16px; background:#f8fafc; cursor:pointer; font-weight:700}
+
+    /* Jogo 3: Combine número e quantidade (memória) */
+    .memory{display:grid; grid-template-columns: repeat(auto-fit, minmax(90px,1fr)); gap:12px}
+    .card-mem{
+      height:100px; border-radius:16px; background:#e5e7eb; display:flex; align-items:center; justify-content:center; font-size:28px; font-weight:800; cursor:pointer; position:relative;
+      transition:transform .08s ease; user-select:none;
+    }
+    .card-mem.revealed{background:#ffffff; outline:3px solid #93c5fd}
+    .dots{display:grid; grid-template-columns: repeat(3, 14px); gap:8px}
+    .dot{width:14px; height:14px; border-radius:50%; background:#111827}
+
+    /* Jogo 4: Soma com figuras */
+    .sum-line{display:flex; gap:10px; align-items:center; justify-content:center; flex-wrap:wrap}
+    .token{font-size:42px}
+    .input-num{width:90px; height:56px; border-radius:14px; border:2px solid #cbd5e1; font-size:28px; text-align:center}
+
+    /* Rodapé / status */
+    .status{display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap; margin-top:12px}
+    .stars{display:flex; gap:6px}
+    .star{font-size:24px; filter:grayscale(1) opacity(.5)}
+    .star.on{filter:none}
+
+    /* Modo impressão (folha de atividades) */
+    @media print{
+      body{background:#fff}
+      .toolbar, .tabs, .status, .sound-toggle{display:none !important}
+      .card{box-shadow:none}
+      .print-sheet{display:block !important}
+    }
+    .print-sheet{display:none}
+    .sheet-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+    .sheet-box{border:2px dashed #94a3b8; border-radius:12px; padding:12px; min-height:180px}
+    .sheet-title{font-weight:800; margin-bottom:6px}
+
+    /* Acessibilidade e tamanhos touch */
+    .btn, .critter, .shape, .card-mem{min-height:52px}
+    .sr-only{position:absolute !important; height:1px; width:1px; overflow:hidden; clip:rect(1px,1px,1px,1px)}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Matemática Divertida</h1>
+    <div class="sub">Atividades simples e interativas para crianças de 3 a 6 anos</div>
+  </header>
+
+  <div class="wrap">
+    <div class="toolbar" role="group" aria-label="Ferramentas">
+      <button class="btn primary" id="btnNovo">Novo desafio</button>
+      <button class="btn alt" id="btnImprimir" title="Imprimir folha de atividades">Imprimir atividades</button>
+      <button class="btn" id="btnNarrar" aria-pressed="false" title="Ler instruções em voz alta">🔊 Narrar</button>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Jogos de matemática">
+      <div class="tab active" data-tab="contar" role="tab" aria-selected="true" tabindex="0">
+        <div class="emoji">🦊</div>
+        <div><h3>Contar bichinhos</h3><small>Conte até 10</small></div>
+      </div>
+      <div class="tab" data-tab="formas" role="tab" aria-selected="false" tabindex="0">
+        <div class="emoji">🔺</div>
+        <div><h3>Formas & Cores</h3><small>Encontre a forma</small></div>
+      </div>
+      <div class="tab" data-tab="memoria" role="tab" aria-selected="false" tabindex="0">
+        <div class="emoji">🧠</div>
+        <div><h3>Combine</h3><small>Número & quantidade</small></div>
+      </div>
+      <div class="tab" data-tab="soma" role="tab" aria-selected="false" tabindex="0">
+        <div class="emoji">➕</div>
+        <div><h3>Soma simples</h3><small>Junte as figuras</small></div>
+      </div>
+    </div>
+
+    <main class="card" id="areaJogo" aria-live="polite"></main>
+
+    <div class="status">
+      <div class="stars" aria-label="Estrelas de progresso" id="stars"></div>
+      <div id="feedback" aria-live="polite"></div>
+    </div>
+
+    <!-- Folha para impressão -->
+    <section class="print-sheet">
+      <h2>Folha de Atividades</h2>
+      <div class="sheet-grid">
+        <div class="sheet-box">
+          <div class="sheet-title">1) Conte e pinte</div>
+          Desenhe <strong>●</strong> e pinte a quantidade: 3  5  7
+        </div>
+        <div class="sheet-box">
+          <div class="sheet-title">2) Circule as formas</div>
+          Circule os <strong>círculos</strong> e os <strong>quadrados</strong>.
+          <div style="font-size:28px; margin-top:8px">⬤ ■ ▲ ⬤ ■ ▲ ⬤ ■ ▲</div>
+        </div>
+        <div class="sheet-box">
+          <div class="sheet-title">3) Ligue</div>
+          Ligue o número à quantidade de bolinhas: 2 ⟷ ●●, 4 ⟷ ●●●●, 6 ⟷ ●●●●●●
+        </div>
+        <div class="sheet-box">
+          <div class="sheet-title">4) Complete</div>
+          Complete a sequência: 1, 2, 3, __, 5, __, 7, __
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <button class="sr-only sound-toggle" id="soundToggle" aria-label="Ativar sons">sons</button>
+
+  <script>
+    // Utilidades
+    const el = (sel, ctx=document) => ctx.querySelector(sel);
+    const els = (sel, ctx=document) => [...ctx.querySelectorAll(sel)];
+
+    const speak = (text) => {
+      if(!window.speechSynthesis) return;
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'pt-BR';
+      u.rate = .95; u.pitch = 1.05; u.volume = 1;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(u);
+    };
+
+    const playTone = (freq=660, dur=120) => {
+      try{
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type='sine'; o.frequency.value=freq; o.connect(g); g.connect(ctx.destination);
+        g.gain.setValueAtTime(0.001, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.2, ctx.currentTime+0.01);
+        o.start();
+        setTimeout(()=>{g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime+0.04); o.stop(ctx.currentTime+0.05);}, dur);
+      }catch(e){}
+    };
+
+    // Estado
+    const state = {
+      stars: 0,
+      activeTab: 'contar',
+    };
+
+    const setStars = (n) => {
+      state.stars = Math.max(0, Math.min(5, n));
+      const box = el('#stars'); box.innerHTML = '';
+      for(let i=0;i<5;i++){
+        const s = document.createElement('span');
+        s.className = 'star'+(i<state.stars?' on':'');
+        s.textContent='⭐';
+        box.appendChild(s);
+      }
+    };
+
+    const setFeedback = (msg, ok=true) => {
+      const f = el('#feedback');
+      f.textContent = msg;
+      f.style.color = ok? 'var(--ok)' : 'var(--no)';
+      if(ok) playTone(880, 140); else playTone(240, 180);
+    };
+
+    // --- TABS
+    const area = el('#areaJogo');
+    const loadTab = (id) => {
+      state.activeTab = id;
+      els('.tab').forEach(t=>{
+        t.classList.toggle('active', t.dataset.tab===id);
+        t.setAttribute('aria-selected', t.dataset.tab===id);
+      });
+      if(id==='contar') renderContar();
+      if(id==='formas') renderFormas();
+      if(id==='memoria') renderMemoria();
+      if(id==='soma') renderSoma();
+    };
+
+    els('.tab').forEach(tab=>{
+      tab.addEventListener('click', ()=>loadTab(tab.dataset.tab));
+      tab.addEventListener('keydown', (e)=>{if(e.key==='Enter' || e.key===' '){ e.preventDefault(); loadTab(tab.dataset.tab);} });
+    });
+
+    // --- JOGO 1: CONTAR BICHINHOS
+    const CRITTERS = ['🦊','🐱','🐶','🐭','🐻','🐼','🐸','🐵','🐷','🐰','🦁','🐯'];
+    function renderContar(){
+      const qtd = Math.floor(Math.random()*9)+2; // 2..10
+      const c = CRITTERS[Math.floor(Math.random()*CRITTERS.length)];
+      area.innerHTML = `
+        <div class="board">
+          <div class="prompt">Quantos <strong>bichinhos</strong> você vê?</div>
+          <div class="grid-critters" id="critters"></div>
+          <div class="counter"><span class="big-number" id="nContado">0</span> <span>itens</span></div>
+        </div>`;
+      const grid = el('#critters');
+      for(let i=0;i<qtd;i++){
+        const item = document.createElement('button');
+        item.className='critter'; item.setAttribute('aria-pressed','false');
+        item.textContent=c; item.addEventListener('click', ()=>{
+          const n = +el('#nContado').textContent + 1;
+          el('#nContado').textContent = n;
+          item.disabled = true; item.style.opacity=.6;
+          playTone(600 + n*20, 90);
+          if(n===qtd){ setFeedback(`Muito bem! Era ${qtd}.`, true); setStars(state.stars+1); }
+        });
+        grid.appendChild(item);
+      }
+      setFeedback('Clique nos bichinhos e conte em voz alta!', true);
+    }
+
+    // --- JOGO 2: FORMAS & CORES
+    const CORES = ['vermelho','azul','amarelo','verde'];
+    const FORMAS = ['círculo','quadrado','triângulo'];
+
+    function makeShapeEl(cor, forma){
+      const b = document.createElement('button'); b.className='shape'; b.dataset.cor=cor; b.dataset.forma=forma;
+      b.setAttribute('aria-label', forma+" "+cor);
+      const box = document.createElement('div'); box.style.width='56px'; box.style.height='56px';
+      const corMap = {vermelho:'#ef4444', azul:'#2563eb', amarelo:'#f59e0b', verde:'#16a34a'};
+      box.style.background = corMap[cor];
+      if(forma==='círculo'){ box.style.borderRadius='999px'; }
+      if(forma==='quadrado'){ box.style.borderRadius='12px'; }
+      if(forma==='triângulo'){
+        box.style.width='0'; box.style.height='0'; box.style.borderLeft='28px solid transparent'; box.style.borderRight='28px solid transparent'; box.style.borderBottom='56px solid '+corMap[cor]; box.style.background='transparent';
+      }
+      b.appendChild(box);
+      return b;
+    }
+
+    let alvoAtual = null;
+    function renderFormas(){
+      area.innerHTML = `<div class="board">
+        <div class="prompt" id="prompt">Clique no …</div>
+        <div class="shapes" id="shapes"></div>
+      </div>`;
+      const shapes = el('#shapes');
+      shapes.innerHTML='';
+      const opções = [];
+      CORES.forEach(c=>FORMAS.forEach(f=>opções.push([c,f])));
+      // escolher 6 aleatórios
+      opções.sort(()=>Math.random()-.5);
+      const usados = opções.slice(0,6);
+      usados.forEach(([c,f])=>shapes.appendChild(makeShapeEl(c,f)));
+      alvoAtual = usados[Math.floor(Math.random()*usados.length)];
+      el('#prompt').textContent = `Clique no ${alvoAtual[0]} em forma de ${alvoAtual[1]}`;
+      if(el('#btnNarrar').getAttribute('aria-pressed')==='true') speak(el('#prompt').textContent);
+
+      shapes.addEventListener('click', (e)=>{
+        const b = e.target.closest('.shape'); if(!b) return;
+        const ok = b.dataset.cor===alvoAtual[0] && b.dataset.forma===alvoAtual[1];
+        setFeedback(ok? 'Acertou!':'Tente outra vez…', ok);
+        if(ok){ setStars(state.stars+1); renderFormas(); }
+      }, {once:true});
+    }
+
+    // --- JOGO 3: MEMÓRIA (número ↔ quantidade)
+    function dots(n){
+      const wrap = document.createElement('div'); wrap.className='dots';
+      for(let i=0;i<n;i++){ const d = document.createElement('div'); d.className='dot'; wrap.appendChild(d); }
+      return wrap;
+    }
+    function renderMemoria(){
+      area.innerHTML = `<div class="board">
+        <div class="prompt">Encontre o <strong>par</strong>: número e quantidade</div>
+        <div class="memory" id="mem"></div>
+      </div>`;
+      const mem = el('#mem');
+      mem.innerHTML='';
+      const nums = [1,2,3,4,5,6].sort(()=>Math.random()-.5).slice(0,4);
+      const cartas = [];
+      nums.forEach(n=>{ cartas.push({tipo:'n', val:n}); cartas.push({tipo:'q', val:n}); });
+      cartas.sort(()=>Math.random()-.5);
+      let aberto = null; let travado=false; let pares=0;
+
+      cartas.forEach(c=>{
+        const b = document.createElement('button'); b.className='card-mem'; b.setAttribute('aria-pressed','false');
+        b.dataset.tipo=c.tipo; b.dataset.val=c.val; b.innerHTML = '<span style="opacity:.2">?</span>';
+        b.addEventListener('click', ()=>{
+          if(travado || b.classList.contains('revealed')) return;
+          b.classList.add('revealed'); b.innerHTML = (c.tipo==='n' ? `<span>${c.val}</span>` : dots(c.val).outerHTML);
+          playTone(520, 90);
+          if(!aberto){ aberto=b; return; }
+          travado=true;
+          const par = (aberto.dataset.tipo!==b.dataset.tipo) && (aberto.dataset.val===b.dataset.val);
+          setTimeout(()=>{
+            if(par){
+              aberto.style.opacity=.5; b.style.opacity=.5; aberto.disabled=true; b.disabled=true; pares++; setFeedback('Parzinho! ✨', true); setStars(state.stars+1);
+              if(pares===nums.length){ setFeedback('Você conseguiu todos! 👏', true); }
+            }else{
+              aberto.classList.remove('revealed'); b.classList.remove('revealed'); aberto.innerHTML='<span style="opacity:.2">?</span>'; b.innerHTML='<span style="opacity:.2">?</span>';
+              setFeedback('Ainda não. Observe com atenção.', false);
+            }
+            aberto=null; travado=false;
+          }, 450);
+        });
+        mem.appendChild(b);
+      });
+      setFeedback('Ache os pares iguais!', true);
+    }
+
+    // --- JOGO 4: SOMA COM FIGURAS
+    const TOKENS = ['🍎','🧁','🧸','🚗','🌟','🐣'];
+    function renderSoma(){
+      const a = 1 + Math.floor(Math.random()*4); // 1..4
+      const b = 1 + Math.floor(Math.random()*4);
+      const t = TOKENS[Math.floor(Math.random()*TOKENS.length)];
+      area.innerHTML = `<div class="board">
+        <div class="prompt">Quanto é <strong>${a}</strong> + <strong>${b}</strong>?</div>
+        <div class="sum-line">
+          <div>${t.repeat(a)}</div>
+          <div class="token">+</div>
+          <div>${t.repeat(b)}</div>
+          <div class="token">=</div>
+          <input class="input-num" id="respSoma" inputmode="numeric" pattern="[0-9]*" maxlength="2" aria-label="Resposta da soma">
+          <button class="btn" id="btnOk">OK</button>
+        </div>
+      </div>`;
+      el('#btnOk').addEventListener('click', ()=>{
+        const v = parseInt(el('#respSoma').value||'');
+        if(v===a+b){ setFeedback('Acertou! 🎉', true); setStars(state.stars+1); renderSoma(); }
+        else { setFeedback('Quase! Conte os desenhos.', false); }
+      });
+      setFeedback('Conte os desenhos e escreva a resposta.', true);
+    }
+
+    // Botões principais
+    el('#btnNovo').addEventListener('click', ()=>loadTab(state.activeTab));
+    el('#btnImprimir').addEventListener('click', ()=>window.print());
+    el('#btnNarrar').addEventListener('click', (e)=>{
+      const on = e.currentTarget.getAttribute('aria-pressed')==='true';
+      e.currentTarget.setAttribute('aria-pressed', String(!on));
+      e.currentTarget.textContent = !on ? '🛑 Parar de narrar' : '🔊 Narrar';
+      if(on){ window.speechSynthesis?.cancel(); }
+      else{
+        const tabToText = {
+          contar:'Conte os bichinhos tocando um por vez. No final, diga o número! ',
+          formas:'Ache a forma e a cor pedidas. ',
+          memoria:'Revele as cartas e encontre os pares iguais. ',
+          soma:'Conte os desenhos e escreva o resultado. '
+        };
+        speak(tabToText[state.activeTab]);
+      }
+    });
+
+    // Inicialização
+    setStars(0);
+    loadTab('contar');
+  </script>
+</body>
+</html>
